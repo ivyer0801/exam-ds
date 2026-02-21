@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>自考大题智能训练系统 · 完整演示</title>
+    <!-- Font Awesome 5 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #f0f4f9;
+            color: #1e293b;
+        }
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            padding: 0.8rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #2a5f9e;
+            letter-spacing: -0.5px;
+        }
+        .logo i { color: #f59e0b; margin-right: 6px; }
+        .province-selector {
+            background: #f1f5f9;
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .user-phone {
+            background: #eef2ff;
+            padding: 0.3rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.95rem;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: #cbd5e1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d3f5e;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 1.8rem auto 2rem;
+            padding: 0 2rem;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem 1.8rem;
+            box-shadow: 0 10px 25px -8px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: 0.2s;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.3rem;
+        }
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+        .chart-row {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .chart-box {
+            flex: 1 1 280px;
+            background: #fafdff;
+            border-radius: 18px;
+            padding: 0.8rem;
+        }
+        .chart-container {
+            width: 100%;
+            height: 190px;
+        }
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 0.5rem;
+        }
+        .tag {
+            background: #eef2ff;
+            color: #2d5a9b;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .tag.high { background: #fee2e2; color: #b91c1c; }
+        .tag.medium { background: #fef9c3; color: #854d0e; }
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            margin-top: 0.8rem;
+        }
+        .template-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.4rem;
+            border: 1px solid #e6edf5;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .template-card:hover {
+            transform: translateY(-5px);
+            border-color: #b2c9e8;
+            box-shadow: 0 15px 25px -10px rgba(42,95,158,0.15);
+        }
+        .template-icon { font-size: 2rem; color: #2a5f9e; margin-bottom: 0.8rem; }
+        .template-title { font-weight: 700; font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .template-desc { color: #475569; font-size: 0.9rem; background: #f8fafc; padding: 0.6rem; border-radius: 12px; }
+        .example-sentence {
+            font-size: 0.85rem;
+            background: #f0f7ff;
+            padding: 0.6rem;
+            border-radius: 10px;
+            border-left: 3px solid #2a5f9e;
+            margin: 0.8rem 0;
+        }
+        .mind-map-simple { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.5rem; }
+        .mind-node { background: #dbeafe; padding: 0.2rem 0.8rem; border-radius: 20px; font-size: 0.8rem; }
+        .practice-area { display: flex; flex-direction: column; gap: 1.2rem; }
+        .question-box { background: #f8fafc; border-radius: 20px; padding: 1.2rem; }
+        .user-answer {
+            background: white; border-radius: 16px; padding: 1rem; border: 1px solid #d9e2ef;
+            font-size: 0.95rem; line-height: 1.6; margin: 0.8rem 0;
+        }
+        .highlight-green { background-color: #d1fae5; color: #065f46; font-weight: 500; padding: 2px 4px; border-radius: 6px; }
+        .highlight-red { background-color: #fee2e2; color: #991b1b; padding: 2px 4px; border-radius: 6px; text-decoration: line-through; }
+        .score-badge {
+            background: #ecfdf3; padding: 0.3rem 1rem; border-radius: 30px; color: #0b5e42;
+            font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .logic-feedback {
+            background: #fff8e5; border-radius: 14px; padding: 0.8rem 1.2rem; border-left: 4px solid #f59e0b;
+        }
+        .compare-row {
+            display: flex; gap: 1.5rem; margin-top: 1.2rem; flex-wrap: wrap;
+        }
+        .compare-col {
+            flex: 1 1 240px; background: #f9fcff; border-radius: 16px; padding: 1.2rem;
+            border: 1px solid #dee7f2;
+        }
+        .mindmap-list { list-style: none; }
+        .mindmap-list li { padding: 0.3rem 0 0.3rem 1.6rem; position: relative; }
+        .mindmap-list li::before { content: "•"; color: #2a5f9e; font-weight: bold; position: absolute; left: 0; }
+        .mindmap-list .miss::before { content: "✗"; color: #b91c1c; }
+        .fill-blank {
+            background: #eef2ff; padding: 1.2rem; border-radius: 18px;
+        }
+        .blank-input {
+            background: white; border: 1px dashed #2a5f9e; border-radius: 30px; padding: 0.2rem 1rem;
+            min-width: 150px; display: inline-block; outline: none;
+        }
+        .btn-icon {
+            background: white; border: 1px solid #cbd5e1; border-radius: 40px; padding: 0.4rem 1.2rem;
+            font-size: 0.9rem; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-icon:hover { background: #2a5f9e; color: white; border-color: #2a5f9e; }
+        .btn-primary { background: #2a5f9e; color: white; border: none; }
+        .mistake-item {
+            border-bottom: 1px solid #e9edf2; padding: 1rem 0;
+        }
+        .mistake-item:last-child { border-bottom: none; }
+        .rec-question {
+            background: #f1f5f9; border-radius: 40px; padding: 0.2rem 1rem; font-size: 0.85rem;
+            display: inline-block; margin-right: 0.5rem;
+        }
+        .review-card {
+            background: #e6f0fa; border-radius: 20px; padding: 1.2rem 1.8rem;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+        }
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white; max-width: 600px; width: 90%; border-radius: 32px; padding: 2rem;
+            max-height: 80vh; overflow-y: auto;
+        }
+        .close-btn { float: right; font-size: 1.8rem; cursor: pointer; line-height: 1; }
+        hr { border: none; height: 1px; background: #e2e8f0; margin: 1.2rem 0; }
+        footer {
+            text-align: center; color: #7e8b9c; font-size: 0.85rem; margin: 2.5rem 0 1rem;
+        }
+        .flex { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="flex" style="gap: 1.5rem;">
+            <div class="logo"><i class="fas fa-graduation-cap"></i> 自考·大题智练</div>
+            <div class="province-selector"><i class="fas fa-map-marker-alt"></i> 广东省 · 行政管理 <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i></div>
+        </div>
+        <div class="user-info">
+            <div class="user-phone"><i class="fas fa-mobile-alt"></i> 138****5678</div>
+            <div class="avatar">雅</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 考情分析 + 曲线 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-chart-line" style="color:#f59e0b;"></i> 能力成长 & 考情分析</h2>
+                <span class="badge">近30天 · 进步7%</span>
+            </div>
+            <div class="chart-row">
+                <div class="chart-box">
+                    <div style="font-weight:600; margin-bottom:6px;">关键词命中率 vs 逻辑结构</div>
+                    <div id="curveChart" class="chart-container"></div>
+                </div>
+                <div class="chart-box">
+                    <div style="font-weight:600; margin-bottom:6px;">题型频次分布</div>
+                    <div id="barChart" class="chart-container"></div>
+                </div>
+                <div class="chart-box">
+                    <div style="font-weight:600; margin-bottom:12px;">🔥 高频知识点</div>
+                    <div class="tag-cloud">
+                        <span class="tag high">辛亥革命 (7次)</span>
+                        <span class="tag high">行政职能 (6次)</span>
+                        <span class="tag medium">市场经济 (4次)</span>
+                        <span class="tag medium">组织原则 (4次)</span>
+                        <span class="tag low">公务员法 (2次)</span>
+                        <span class="tag low">党的领导 (5次)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 答题模板库 (图文卡片) -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-layer-group" style="color:#2a5f9e;"></i> 主观题答题模板</h2>
+                <span class="badge">点击卡片查看拆解</span>
+            </div>
+            <div class="template-grid">
+                <div class="template-card" onclick="showModal('reason')">
+                    <div class="template-icon"><i class="fas fa-search"></i></div>
+                    <div class="template-title">原因类 · 内外因</div>
+                    <div class="template-desc">内因(政治/经济/思想) + 外因 + 根本 + 直接</div>
+                    <div class="example-sentence">真题：简述辛亥革命爆发的原因</div>
+                    <div class="mind-map-simple">
+                        <span class="mind-node">政治</span><span class="mind-node">经济</span><span class="mind-node">列强</span>
+                    </div>
+                </div>
+                <div class="template-card" onclick="showModal('meaning')">
+                    <div class="template-icon"><i class="fas fa-star"></i></div>
+                    <div class="template-title">意义类 · 国内国际</div>
+                    <div class="template-desc">国内意义 + 国际意义 + 历史地位 + 启示</div>
+                    <div class="example-sentence">真题：新中国成立的历史意义</div>
+                    <div class="mind-map-simple">
+                        <span class="mind-node">民族独立</span><span class="mind-node">国际影响</span><span class="mind-node">制度</span>
+                    </div>
+                </div>
+                <div class="template-card" onclick="showModal('evaluate')">
+                    <div class="template-icon"><i class="fas fa-balance-scale"></i></div>
+                    <div class="template-title">评价类 · 辩证二分</div>
+                    <div class="template-desc">积极/消极 + 历史局限 + 客观影响 + 启示</div>
+                    <div class="example-sentence">真题：评价洋务运动</div>
+                    <div class="mind-map-simple">
+                        <span class="mind-node">积极</span><span class="mind-node">局限</span><span class="mind-node">影响</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 简答题练习 + 扩写挑战 + AI批改演示 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-pen" style="color:#059669;"></i> 简答题 · 辛亥革命历史意义</h2>
+                <span class="badge">已批改 7.5/10</span>
+            </div>
+            <div class="practice-area">
+                <div class="question-box">
+                    <p><strong>📌 题目：</strong>简述辛亥革命的历史意义。（简答题）</p>
+                    <div class="user-answer">
+                        <span class="highlight-green">推翻清朝</span>，<span class="highlight-green">结束帝制</span>，建立<span class="highlight-green">中华民国</span>。传播了民主共和观念，<span class="highlight-red">促进了民族资本主义发展</span>，<span class="highlight-red">但未改变社会性质</span>。
+                        <span style="background:#f1f5f9; padding:0.2rem 0.8rem; border-radius:20px; margin-left:8px;">命中:3/5</span>
+                    </div>
+                    <div class="logic-feedback">
+                        <i class="fas fa-sitemap"></i> 逻辑结构评分：7/10（有因果词，缺少总结句）<br>
+                        <span style="color:#b45309;">建议：结尾增加“总之，它是中国近代史上伟大的资产阶级民主革命。”</span>
+                    </div>
+                    <div class="flex" style="margin-top:0.8rem;">
+                        <span class="score-badge"><i class="fas fa-check-circle"></i> 关键词 60%</span>
+                        <span class="score-badge" style="background:#fef9c3; color:#854d0e;"><i class="fas fa-brain"></i> 结构 70%</span>
+                        <button class="btn-icon" onclick="alert('进入扩写挑战模式，请将答案扩展至200字左右。')"><i class="fas fa-rocket"></i> 扩写挑战</button>
+                    </div>
+                </div>
+                <div style="background:#f1f4fa; border-radius:16px; padding:1rem;">
+                    <p><i class="fas fa-expand-alt" style="color:#2a5f9e;"></i> <strong>扩写对比预览：</strong>原答案42字，扩写后198字，扩展质量评分82%  (新增了经济影响、国际意义)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 论述题半成品填空 + 思维导图对比 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-puzzle-piece"></i> 论述题半成品填空 & 逻辑对比</h2>
+            </div>
+            <div class="fill-blank">
+                <p style="font-weight: 600;">📘 辛亥革命爆发背景包括 <span class="blank-input" contenteditable="true">政治腐败/列强侵略</span> ，其历史意义在于 <span class="blank-input" contenteditable="true">推翻帝制/民主共和</span> 。</p>
+                <button class="btn-icon btn-primary" style="margin-top: 0.5rem;" onclick="alert('填空已提交，系统正在比对标准答案……')"><i class="fas fa-paper-plane"></i> 提交填空</button>
+            </div>
+            <hr>
+            <div class="compare-row">
+                <div class="compare-col">
+                    <h4><i class="fas fa-user"></i> 你的答案要点</h4>
+                    <ul class="mindmap-list">
+                        <li>推翻清朝 (命中)</li>
+                        <li>结束帝制 (命中)</li>
+                        <li>建立民国 (命中)</li>
+                        <li class="miss">未提列强背景</li>
+                        <li class="miss">未提经济因素</li>
+                        <li>无总结句</li>
+                    </ul>
+                </div>
+                <div class="compare-col">
+                    <h4><i class="fas fa-star" style="color:#f59e0b;"></i> 高分范文思维导图</h4>
+                    <ul class="mindmap-list">
+                        <li>政治：推翻满清，结束帝制</li>
+                        <li>经济：促进民族资本主义</li>
+                        <li>思想：民主共和深入人心</li>
+                        <li>国际：影响亚洲民族运动</li>
+                        <li>局限：未改变半殖半封</li>
+                        <li>总结：近代化里程碑</li>
+                    </ul>
+                </div>
+            </div>
+            <div style="margin-top:1rem; background:#e6f7ff; padding:0.8rem 1.2rem; border-radius:16px;">
+                <i class="fas fa-lightbulb"></i> 结构评分：你的答案有3个要点，缺少经济与国际维度，建议补充总结句。
+            </div>
+        </div>
+
+        <!-- 错题本 + 类似题推荐 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-exclamation-triangle" style="color:#b45309;"></i> 高频错题本</h2>
+                <span class="badge">按错误频率排序</span>
+            </div>
+            <div class="mistake-item">
+                <div style="display: flex; justify-content: space-between;">
+                    <span><i class="fas fa-book-open"></i> <strong>简述我国行政组织设置原则</strong> (错误4次)</span>
+                    <span class="rec-question">简答</span>
+                </div>
+                <div style="margin: 0.5rem 0; color: #4b5563;">上次错误：关键词“职能原则”缺失，逻辑未分点</div>
+                <div class="flex">
+                    <button class="btn-icon" onclick="alert('重新练习原题')"><i class="fas fa-redo-alt"></i> 再练一遍</button>
+                    <button class="btn-icon" onclick="alert('生成一道类似题')"><i class="fas fa-sync-alt"></i> 生成类似题</button>
+                    <span style="font-size:0.85rem; color:#2a5f9e;">推荐：</span>
+                    <span class="rec-question">管理层次原则</span>
+                    <span class="rec-question">行政组织法治原则</span>
+                </div>
+            </div>
+            <div class="mistake-item">
+                <div><i class="fas fa-book-open"></i> <strong>论述社会主义市场经济的特点</strong> (错误2次)</div>
+                <div style="margin:0.5rem 0;">逻辑结构弱，缺少“政府调控”</div>
+                <div class="flex">
+                    <button class="btn-icon">再练一遍</button>
+                    <button class="btn-icon">生成类似题</button>
+                    <span class="rec-question">计划与市场关系</span>
+                    <span class="rec-question">宏观调控必要性</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 复习提醒 (基于遗忘曲线) -->
+        <div class="review-card">
+            <span><i class="fas fa-bell" style="color:#2563eb;"></i> <strong>今日复习任务</strong> 还有3道题待复习</span>
+            <span>下次复习：辛亥革命(1d) · 行政组织(3d) · 市场经济(7d)</span>
+            <button class="btn-icon btn-primary" onclick="alert('开始今日复习')"><i class="fas fa-play"></i> 开始复习</button>
+        </div>
+
+        <footer>
+            ⚡ 自考大题智能训练系统 · 交互演示版  |  点击按钮体验模拟功能  |  真实产品需后端支持
+        </footer>
+    </div>
+
+    <!-- 模板详情模态框 (动态内容) -->
+    <div id="templateModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">原因类模板</h2>
+            <div id="modalBody"></div>
+            <hr>
+            <button class="btn-icon btn-primary" style="width:100%;" onclick="alert('进入模板练习模式 (模拟)')">进入“模板练习”模式 →</button>
+        </div>
+    </div>
+
+    <script>
+        // 初始化图表
+        window.onload = function() {
+            var curve = echarts.init(document.getElementById('curveChart'));
+            curve.setOption({
+                tooltip: { trigger: 'axis' },
+                xAxis: { data: ['第1周','第2周','第3周','第4周'] },
+                yAxis: { min: 40, max: 85 },
+                series: [
+                    { name: '关键词命中', type: 'line', data: [55, 62, 70, 68], color: '#2a5f9e', smooth: true },
+                    { name: '逻辑结构', type: 'line', data: [48, 55, 65, 72], color: '#f59e0b', smooth: true }
+                ],
+                grid: { top: 25, bottom: 15, left: 40, right: 10 }
+            });
+            var bar = echarts.init(document.getElementById('barChart'));
+            bar.setOption({
+                tooltip: { trigger: 'axis' },
+                xAxis: { data: ['简答','论述','案例'] },
+                yAxis: {},
+                series: [{ type: 'bar', data: [12, 8, 5], itemStyle: { color: '#84a2d4' } }],
+                grid: { top: 20, bottom: 20, left: 35, right: 10 }
+            });
+        };
+
+        const modalData = {
+            reason: {
+                title: '原因类 · 内外因框架',
+                body: `<div style="background:#f0f7ff; padding:1rem; border-radius:16px;">
+                    <p><strong>框架：内因(政治/经济/思想) + 外因 + 根本原因 + 直接原因</strong></p>
+                    <p>📌 真题例句：简述辛亥革命爆发的原因。</p>
+                    <ul>
+                        <li>内因政治：清廷腐败</li><li>内因经济：资本主义发展</li><li>内因思想：民主革命传播</li>
+                        <li>外因：列强侵略</li><li>根本：双重压迫</li><li>直接：保路运动</li>
+                    </ul>
+                    <div class="mind-map-simple"><span class="mind-node">政治</span><span class="mind-node">经济</span><span class="mind-node">思想</span><span class="mind-node">列强</span></div>
+                </div>`
+            },
+            meaning: {
+                title: '意义类 · 国内国际地位',
+                body: `<div style="background:#f0f7ff; padding:1rem; border-radius:16px;">
+                    <p><strong>框架：国内意义 + 国际意义 + 历史地位 + 现实启示</strong></p>
+                    <p>📌 真题例句：论述新中国成立的历史意义。</p>
+                    <ul><li>国内：民族独立、人民解放</li><li>制度：社会主义制度建立</li><li>国际：壮大和平力量</li><li>地位：新纪元</li><li>启示：坚持党的领导</li></ul>
+                    <div class="mind-map-simple"><span class="mind-node">独立</span><span class="mind-node">制度</span><span class="mind-node">国际</span><span class="mind-node">启示</span></div>
+                </div>`
+            },
+            evaluate: {
+                title: '评价类 · 辩证二分',
+                body: `<div style="background:#f0f7ff; padding:1rem; border-radius:16px;">
+                    <p><strong>框架：积极/消极 + 历史局限 + 客观影响 + 当代启示</strong></p>
+                    <p>📌 真题例句：评价洋务运动的历史作用。</p>
+                    <ul><li>积极：近代工业、西学</li><li>局限：未触动封建</li><li>客观影响：诱导民族资本主义</li><li>启示：改革需彻底</li></ul>
+                    <div class="mind-map-simple"><span class="mind-node">积极</span><span class="mind-node">局限</span><span class="mind-node">影响</span></div>
+                </div>`
+            }
+        };
+
+        function showModal(type) {
+            document.getElementById('modalTitle').innerText = modalData[type].title;
+            document.getElementById('modalBody').innerHTML = modalData[type].body;
+            document.getElementById('templateModal').classList.add('active');
+        }
+        function closeModal() {
+            document.getElementById('templateModal').classList.remove('active');
+        }
+        window.onclick = function(e) {
+            let modal = document.getElementById('templateModal');
+            if (e.target === modal) closeModal();
+        }
+    </script>
+</body>
+</html>
